@@ -98,14 +98,12 @@ def euclidean_cdist_topk(tensor, codebook, compute_chunk_size=1024, topk=1,
 		topk = codebook.size(0)
 
 	for i, tc in enumerate(tensor):
+		#tc.shape: 1*128
+		#cb.shape: num*128
 		cb = codebook
-
-		if half_precision:
-			tc = tc.half()
-			cb = cb.half()
-
 		d = torch.cdist(tc, cb)
-		dq.append(torch.topk(d, k=topk, largest=False, dim=-1))
+		#d.shape: 1*num
+		dq.append(torch.topk(d, k=topk, largest=False, dim=-1)) #返回值及索引
 
 	d, q = torch.cat([_dq[0] for _dq in dq]), torch.cat([_dq[1] for _dq in dq])
 
